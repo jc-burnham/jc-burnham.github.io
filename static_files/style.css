@@ -199,7 +199,7 @@ main {
 
 .nav {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem 1.5rem;
   flex-wrap: wrap;
@@ -207,12 +207,15 @@ main {
 
 .nav-primary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5rem 1.4rem;
   flex-wrap: wrap;
 }
 
 .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-weight: 650;
   color: var(--fg-strong);
   text-decoration: none;
@@ -220,7 +223,20 @@ main {
   margin-right: 0.5rem;
 }
 
-.site-brand:hover {
+.site-avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  display: block;
+  flex-shrink: 0;
+}
+
+.nav a.site-brand:hover {
+  text-decoration: none;
+  background: none;
+}
+
+.nav a.site-brand:hover span {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

@@ -131,7 +131,9 @@ def pageShell
         <meta name="twitter:title" content={{pageTitle}}/>
         <meta name="twitter:description" content={{description}}/>
         <link rel="alternate" type="application/atom+xml" title={{s!"{siteAuthor} — Feed"}} href="/feed.xml"/>
-        <link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
+        <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png"/>
+        <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+        <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png"/>
         <script>{{ .text false "(()=>{try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch{}})();" }}</script>
         {{extraHead}}
         {{katexLink}}
@@ -142,7 +144,10 @@ def pageShell
         <header class="site-header">
           <nav class="nav" aria-label="Primary">
             <div class="nav-primary">
-              <a class="site-brand" href="/">{{siteAuthor}}</a>
+              <a class="site-brand" href="/">
+                <img class="site-avatar" src="/static/avatar.png" width="24" height="24" alt=""/>
+                <span>{{siteAuthor}}</span>
+              </a>
               <a href="/" aria-current={{if isPostsSection then "page" else "false"}}>"posts"</a>
               <a href="/about/" aria-current={{if isAbout then "page" else "false"}}>"about"</a>
               <a href={{githubUrl}}>"github"</a>
