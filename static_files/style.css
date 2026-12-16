@@ -1,0 +1,905 @@
+/* ------------------------------------------------------------------ */
+/* jcburnham.com — Tufte layout · Greyscale · Paper Mono              */
+/* ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: 'Paper Mono';
+  src: url('/static/fonts/PaperMono-VF.woff2') format('woff2-variations'),
+       url('/static/fonts/PaperMono-VF.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pure neutral greyscale palette (light default, dark OS/toggle)     */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --bg: #fafafa;
+  --bg-1: #f0f0f0;
+  --bg-2: #e2e2e2;
+  --fg: #1c1c1c;
+  --fg-strong: #0a0a0a;
+  --fg-soft: #383838;
+  --muted: #595959;
+  --subtle: #737373;
+  --border: #d4d4d4;
+  --border-strong: #808080;
+  --code-bg: #f0f0f0;
+
+  /* Greyscale syntax tokens (differentiated by shade + Paper Mono weights) */
+  --syn-kw: #0a0a0a;
+  --syn-fn: #141414;
+  --syn-type: #242424;
+  --syn-str: #3b3b3b;
+  --syn-num: #2e2e2e;
+  --syn-op: #242424;
+  --syn-com: #5c5c5c;
+
+  --mono: 'Paper Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --measure: 40rem;
+  --sidenote-width: 19rem;
+  --sidenote-gap: 3rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212;
+    --bg-1: #1c1c1c;
+    --bg-2: #2b2b2b;
+    --fg: #d6d6d6;
+    --fg-strong: #f2f2f2;
+    --fg-soft: #bdbdbd;
+    --muted: #9a9a9a;
+    --subtle: #808080;
+    --border: #2e2e2e;
+    --border-strong: #787878;
+    --code-bg: #1b1b1b;
+
+    --syn-kw: #f5f5f5;
+    --syn-fn: #e8e8e8;
+    --syn-type: #d6d6d6;
+    --syn-str: #bababa;
+    --syn-num: #c8c8c8;
+    --syn-op: #cccccc;
+    --syn-com: #949494;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121212;
+  --bg-1: #1c1c1c;
+  --bg-2: #2b2b2b;
+  --fg: #d6d6d6;
+  --fg-strong: #f2f2f2;
+  --fg-soft: #bdbdbd;
+  --muted: #9a9a9a;
+  --subtle: #808080;
+  --border: #2e2e2e;
+  --border-strong: #787878;
+  --code-bg: #1b1b1b;
+
+  --syn-kw: #f5f5f5;
+  --syn-fn: #e8e8e8;
+  --syn-type: #d6d6d6;
+  --syn-str: #bababa;
+  --syn-num: #c8c8c8;
+  --syn-op: #cccccc;
+  --syn-com: #949494;
+}
+
+/* Verso Lean interactive block variables */
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --verso-text-font-family: var(--mono);
+  --verso-structure-font-family: var(--mono);
+  --verso-code-font-family: var(--mono);
+  --verso-text-color: var(--fg);
+  --verso-code-color: var(--fg-strong);
+  --verso-structure-color: var(--fg-strong);
+  --verso-code-keyword-color: var(--syn-kw);
+  --verso-code-const-color: var(--syn-fn);
+  --verso-code-var-color: var(--syn-op);
+  --verso-selected-color: var(--bg-2);
+  --verso-info-color: var(--fg);
+  --verso-warning-color: var(--muted);
+  --verso-error-color: var(--fg-strong);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.75;
+  font-synthesis: style;
+  counter-reset: sidenote-counter;
+}
+
+::selection {
+  background: var(--bg-2);
+  color: var(--fg-strong);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  color: var(--fg-strong);
+  background: var(--bg);
+  border: 1px solid var(--fg-strong);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:where(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--fg-strong);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tufte Page Geometry (wide right margin aligned with header/footer) */
+/* ------------------------------------------------------------------ */
+
+.site-header,
+main,
+.site-footer {
+  width: 87.5%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 8.5%;
+}
+
+main {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header & Navigation                                                */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  padding-top: 1.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+}
+
+.nav-primary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem 1.4rem;
+  flex-wrap: wrap;
+}
+
+.site-brand {
+  font-weight: 650;
+  color: var(--fg-strong);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  margin-right: 0.5rem;
+}
+
+.site-brand:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.nav a {
+  font-size: 0.9rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.nav a.site-brand {
+  color: var(--fg-strong);
+}
+
+.nav a:hover {
+  color: var(--fg-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.nav a[aria-current="page"]:not(.site-brand) {
+  color: var(--fg-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid transparent;
+  padding: 0.15rem 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--fg-strong);
+  border-color: var(--border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                             */
+/* ------------------------------------------------------------------ */
+
+.site-footer {
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  padding-bottom: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.site-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.18em;
+}
+
+.site-footer a:hover {
+  color: var(--fg-strong);
+  text-decoration-color: var(--fg-strong);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tufte Typography & Measure                                         */
+/* ------------------------------------------------------------------ */
+
+.content {
+  padding: 3.25rem 0 2rem;
+  overflow-wrap: anywhere;
+}
+
+article {
+  display: flow-root;
+  position: relative;
+}
+
+/* Main Tufte prose column (~58% of container, capped at --measure) */
+article > h1,
+article > h2,
+article > h3,
+article > h4,
+article > p,
+article > .paragraph,
+article > ul,
+article > ol,
+article > dl,
+article > blockquote,
+article > hr,
+article > .metadata,
+article > .subtitle,
+article > .table-of-contents,
+article > figure:not(.fullwidth),
+section > h1,
+section > h2,
+section > h3,
+section > h4,
+section > p,
+section > .paragraph,
+section > ul,
+section > ol,
+section > dl,
+section > blockquote,
+section > hr,
+section > figure:not(.fullwidth) {
+  max-width: var(--measure);
+}
+
+h1 {
+  color: var(--fg-strong);
+  font-weight: 500;
+  font-size: 2.05rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-top: 0.5rem;
+  margin-bottom: 1.4rem;
+}
+
+/* Inside rendered notes/posts where Markdown uses `#` for top sections beneath page title */
+.article-body h1 {
+  font-size: 1.45rem;
+  font-weight: 550;
+  margin-top: 2.4rem;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  color: var(--fg-strong);
+  font-style: italic;
+  font-weight: 450;
+  font-size: 1.38rem;
+  line-height: 1.3;
+  margin-top: 2.2rem;
+  margin-bottom: 1rem;
+}
+
+h3 {
+  color: var(--fg-strong);
+  font-style: italic;
+  font-weight: 450;
+  font-size: 1.12rem;
+  line-height: 1.35;
+  margin-top: 1.8rem;
+  margin-bottom: 0.8rem;
+}
+
+h4, h5, h6 {
+  color: var(--fg-strong);
+  font-weight: 600;
+  font-size: 0.96rem;
+  line-height: 1.4;
+  margin-top: 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+p.subtitle,
+.subtitle {
+  font-style: italic;
+  color: var(--muted);
+  margin-top: -0.6rem;
+  margin-bottom: 1.8rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+p, .paragraph {
+  margin-top: 0;
+  margin-bottom: 1.3rem;
+}
+
+ul, ol {
+  padding-left: 1.5rem;
+  margin-top: 0;
+  margin-bottom: 1.3rem;
+}
+
+li + li {
+  margin-top: 0.3rem;
+}
+
+strong, b {
+  color: var(--fg-strong);
+  font-weight: 650;
+}
+
+em, i {
+  font-style: italic;
+}
+
+hr {
+  display: block;
+  height: 1px;
+  width: 100%;
+  max-width: var(--measure);
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--fg-strong);
+  text-decoration-color: var(--fg-strong);
+  background-color: var(--bg-1);
+}
+
+blockquote {
+  margin: 1.6rem 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--border-strong);
+  color: var(--fg-soft);
+  font-style: italic;
+}
+
+blockquote footer {
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+span.newthought {
+  font-variant: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Images & Figures */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+article img {
+  display: block;
+  max-width: min(100%, var(--measure));
+  margin: 1.4rem 0;
+  filter: grayscale(100%);
+}
+
+figure {
+  margin: 1.5rem 0 2.5rem;
+  padding: 0;
+}
+
+figcaption {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Code Blocks & Greyscale Syntax Highlighting                        */
+/* ------------------------------------------------------------------ */
+
+code, pre {
+  font-family: var(--mono);
+}
+
+code {
+  font-size: 0.92em;
+  background-color: var(--code-bg);
+  color: var(--fg-strong);
+  padding: 0.12em 0.32em;
+  border-radius: 2px;
+}
+
+/* Code blocks extend slightly into the Tufte right margin */
+pre {
+  max-width: 50rem;
+  background-color: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.95rem 1.2rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  margin: 1.4rem 0;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.hljs {
+  background: none;
+  color: var(--fg-strong);
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-tag {
+  color: var(--syn-kw);
+  font-weight: 700;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-name,
+.hljs-section {
+  color: var(--syn-fn);
+  font-weight: 600;
+}
+
+.hljs-type,
+.hljs-class,
+.hljs-title.class_,
+.hljs-built_in {
+  color: var(--syn-type);
+  font-weight: 550;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition {
+  color: var(--syn-str);
+}
+
+.hljs-number,
+.hljs-literal {
+  color: var(--syn-num);
+}
+
+.hljs-symbol,
+.hljs-operator,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable {
+  color: var(--syn-op);
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta,
+.hljs-deletion {
+  color: var(--syn-com);
+  font-style: italic;
+}
+
+/* Verso elaborated Lean blocks */
+pre.hl.lean {
+  max-width: 50rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Math (KaTeX) & Tables                                              */
+/* ------------------------------------------------------------------ */
+
+.math {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.math.display {
+  display: block;
+  max-width: var(--measure);
+  overflow-x: auto;
+  padding: 0.35rem 0;
+}
+
+.katex-display {
+  margin: 0.6em 0;
+}
+
+.table-scroll {
+  max-width: 50rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.86rem;
+}
+
+th, td {
+  padding: 0.45rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--fg-strong);
+  font-weight: 650;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+/* ------------------------------------------------------------------ */
+/* Posts Index, Metadata & Breadcrumbs                                */
+/* ------------------------------------------------------------------ */
+
+.metadata {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: -0.6rem;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.metadata .authors::after {
+  content: "·";
+  margin-left: 0.5rem;
+}
+
+.breadcrumb {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+
+.breadcrumb a {
+  color: var(--muted);
+}
+
+ul.post-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  max-width: var(--measure);
+}
+
+ul.post-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+  margin: 0;
+}
+
+ul.post-list a.title {
+  text-decoration: none;
+  color: var(--fg-strong);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+ul.post-list a.title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+ul.post-list .post-date {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-of-contents {
+  max-width: var(--measure);
+  margin: 0 0 2rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--bg-1);
+  font-size: 0.86rem;
+}
+
+.table-of-contents summary {
+  color: var(--fg-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table-of-contents ol {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.table-of-contents .toc-subsection {
+  margin-left: 1.25rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tufte Sidenotes & Margin Notes                                     */
+/* ------------------------------------------------------------------ */
+
+/* Classic Tufte .sidenote / .marginnote support */
+.sidenote,
+.marginnote {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Verso native footnotes (<details class="footnote">):
+   Inline expandable on narrow screens; floating right-margin Tufte sidenotes on wide screens. */
+details.footnote {
+  display: inline;
+}
+
+details.footnote summary {
+  display: inline;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.74rem;
+  font-weight: 600;
+  vertical-align: super;
+  color: var(--fg-strong);
+}
+
+details.footnote summary::-webkit-details-marker {
+  display: none;
+}
+
+details.footnote[open] {
+  display: block;
+  margin: 0.65rem 0;
+  padding: 0.55rem 0.9rem;
+  background: var(--bg-1);
+  border-left: 2px solid var(--border-strong);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+details.footnote[open] summary {
+  vertical-align: baseline;
+  margin-right: 0.45em;
+}
+
+details.footnote .footnote-body {
+  display: inline;
+}
+
+details.footnote .footnote-back {
+  display: none;
+}
+
+@media (min-width: 68rem) {
+  /* Float classic Tufte sidenotes, marginnotes, and figcaptions into the right margin */
+  .sidenote,
+  .marginnote,
+  figure:not(.fullwidth) > figcaption {
+    float: right;
+    clear: right;
+    width: var(--sidenote-width);
+    margin-right: calc(-1 * (var(--sidenote-width) + var(--sidenote-gap)));
+    margin-top: 0.15rem;
+    margin-bottom: 0.9rem;
+    position: relative;
+  }
+
+  /* Float Verso footnotes into the Tufte right margin when .has-sidenotes is active */
+  .content.has-sidenotes article {
+    max-width: calc(var(--measure) + var(--sidenote-width) + var(--sidenote-gap));
+    padding-right: calc(var(--sidenote-width) + var(--sidenote-gap));
+  }
+
+  .content.has-sidenotes details.footnote,
+  .content.has-sidenotes details.footnote[open] {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-left: none;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .content.has-sidenotes details.footnote[open]::details-content {
+    display: inline;
+  }
+
+  .content.has-sidenotes details.footnote > summary,
+  .content.has-sidenotes details.footnote[open] > summary {
+    vertical-align: super;
+    margin-right: 0;
+    scroll-margin-block: 4rem;
+  }
+
+  .content.has-sidenotes details.footnote > .footnote-body {
+    display: block;
+    float: right;
+    clear: right;
+    width: var(--sidenote-width);
+    margin-right: calc(-1 * (var(--sidenote-width) + var(--sidenote-gap)));
+    margin-top: -0.15rem;
+    margin-bottom: 0.85rem;
+    padding: 0.25rem 0 0.25rem 0.8rem;
+    border-left: 1px solid var(--border);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    scroll-margin-block: 3rem;
+  }
+
+  .content.has-sidenotes details.footnote > .footnote-body .footnote-back {
+    display: inline;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0 0.4em 0 0;
+    font: inherit;
+    font-weight: 650;
+    color: var(--fg-strong);
+    cursor: pointer;
+  }
+
+  .content.has-sidenotes details.footnote:hover > .footnote-body,
+  .content.has-sidenotes details.footnote:has(> summary:focus-visible, .footnote-body :focus-visible) > .footnote-body {
+    border-left-color: var(--fg-strong);
+    color: var(--fg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive Mobile / Tablet                                         */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 760px) {
+  .site-header,
+  main,
+  .site-footer {
+    width: 100%;
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .content {
+    padding-top: 2rem;
+  }
+
+  h1 {
+    font-size: 1.65rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  ul.post-list li {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  pre,
+  .table-scroll {
+    max-width: 100%;
+  }
+}

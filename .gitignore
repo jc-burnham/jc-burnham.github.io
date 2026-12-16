@@ -1,5 +1,6 @@
-_cache/
+.lake/
+.elan/
 _site/
-dist-newstyle/
 result
+result-*
 .direnv/

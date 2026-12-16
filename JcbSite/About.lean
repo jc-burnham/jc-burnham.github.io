@@ -1,12 +1,13 @@
----
-title: About
----
+import VersoBlog
+open Verso Genre Blog
+
+#doc (Page) "About" =>
 
 We're still in the early days of the Computing Revolution. The first
 general-purpose digital computers were powered on less than a century ago, and
 our parents and grandparents remember a world substantially without them.
 Thinking machines are shockingly new, and we really have no idea what (or
-perhaps *who*) they are yet. We're in the middle of an epochal transformation
+perhaps _who_) they are yet. We're in the middle of an epochal transformation
 whose nearest precedent is the invention of writing, or the evolution of the
 nucleic acid.
 
@@ -32,8 +33,8 @@ against kilobyte-sized cryptographic certificates, regardless of program
 complexity.
 
 Previously, I worked on the [Formality](https://github.com/moonad/Formality)
-programming language at Sunshine Cybernetics, on Tezos at Toqueville Group, and
-wrote Haskell at [Serokell](https://serokell.io/). Before that, I cofounded
+programming language at Sunshine Cybernetics and on Tezos at Toqueville Group.
+Before that, I cofounded
 [Tlon](https://tlon.io), exemplar Orwellian boot-makers and the company
 responsible for [Urbit](https://en.wikipedia.org/wiki/Urbit). I regret my
 involvement.

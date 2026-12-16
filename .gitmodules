@@ -1,34 +1,34 @@
 [submodule "projects/hpfp"]
 	path = projects/hpfp
-	url = https://github.com/johnchandlerburnham/hpfp.git
+	url = https://github.com/jc-burnham/hpfp.git
 	branch = master
 [submodule "projects/pvim"]
 	path = projects/pvim
-	url = https://github.com/johnchandlerburnham/pvim.git
+	url = https://github.com/jc-burnham/pvim.git
 	branch = master
 [submodule "projects/ctfp"]
 	path = projects/ctfp
-	url = https://github.com/johnchandlerburnham/ctfp.git
+	url = https://github.com/jc-burnham/ctfp.git
 	branch = master
 [submodule "projects/tilc"]
 	path = projects/tilc
-	url = https://github.com/johnchandlerburnham/tilc.git
+	url = https://github.com/jc-burnham/tilc.git
 	branch = master
 [submodule "projects/tecp"]
 	path = projects/tecp
-	url = https://github.com/johnchandlerburnham/tecp.git
+	url = https://github.com/jc-burnham/tecp.git
 	branch = master
 [submodule "projects/lcbb"]
 	path = projects/lcbb
-	url = https://github.com/johnchandlerburnham/lcbb.git
+	url = https://github.com/jc-burnham/lcbb.git
 	branch = master
 [submodule "projects/ofvb"]
 	path = projects/ofvb
-	url = https://github.com/johnchandlerburnham/ofvb.git
+	url = https://github.com/jc-burnham/ofvb.git
 	branch = master
 [submodule "projects/tlph"]
 	path = projects/tlph
-	url = https://github.com/johnchandlerburnham/tlph.git
+	url = https://github.com/jc-burnham/tlph.git
 [submodule "projects/trpl"]
 	path = projects/trpl
-	url = https://github.com/johnchandlerburnham/trpl.git
+	url = https://github.com/jc-burnham/trpl.git
